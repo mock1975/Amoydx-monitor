@@ -1,0 +1,39 @@
+name: 艾德生物月度新品监测
+
+on:
+  schedule:
+    # 每月1号早上9点（UTC+8 = UTC 1:00）运行
+    - cron: '0 1 1 * *'
+  # 也支持手动触发
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: |
+          pip install -r requirements.txt
+
+      - name: 运行监测脚本
+        run: |
+          python monitor.py
+        env:
+          # 如果后续需要发邮件通知，在这里配置邮箱
+          # NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          TZ: Asia/Shanghai
+
+      - name: 上传监测报告
+        uses: actions/upload-artifact@v4
+        with:
+          name: 艾德监测报告-${{ github.run_id }}
+          path: reports/
+          retention-days: 90
