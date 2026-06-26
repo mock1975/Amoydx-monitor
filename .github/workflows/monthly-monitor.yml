@@ -1,10 +1,10 @@
-name: 艾德生物月度新品监测
+name: 🔬 多公司月度新品监测（艾德/迈杰/安必平）
 
 on:
   schedule:
     # 每月1号早上9点（UTC+8 = UTC 1:00）运行
     - cron: '0 1 1 * *'
-  # 也支持手动触发
+  # 支持手动触发
   workflow_dispatch:
 
 jobs:
@@ -27,13 +27,11 @@ jobs:
         run: |
           python monitor.py
         env:
-          # 如果后续需要发邮件通知，在这里配置邮箱
-          # NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
           TZ: Asia/Shanghai
 
       - name: 上传监测报告
         uses: actions/upload-artifact@v4
         with:
-          name: 艾德监测报告-${{ github.run_id }}
+          name: 多公司监测报告-${{ github.run_id }}
           path: reports/
           retention-days: 90
